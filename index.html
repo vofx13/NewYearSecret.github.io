@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi Trao Năm Mới 2026</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* === STYLE TỪ SOURCE 1 (NỀN, THƯ, PHÁO HOA) === */
+        :root {
+            --bg-night: #0a0a0a;
+            --text-gold: #ffbd69;
+            --accent-red: #8a2323;
+            --paper-bg: #fdfaf1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--bg-night);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #star-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+
+        #meteor-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            opacity: var(--opacity);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* Container chung cho các trang */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .page.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .page-enter {
+            animation: pageZoomIn 1s forwards ease-out;
+        }
+
+        .page-exit {
+            animation: pageZoomOut 0.8s forwards ease-in;
+            pointer-events: none;
+        }
+
+        @keyframes pageZoomIn {
+            0% { opacity: 0; transform: scale(0.8); filter: blur(10px); }
+            100% { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        @keyframes pageZoomOut {
+            0% { opacity: 1; transform: scale(1); filter: blur(0); }
+            100% { opacity: 0; transform: scale(1.2); filter: blur(10px); }
+        }
+
+        /* Nút bắt đầu ban đầu */
+        #start-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+
+        .btn-general {
+            padding: 12px 30px;
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+        .btn-general:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        /* === STYLE COUNTDOWN TỪ SOURCE 2 === */
+        #countdown-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 30;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        .countdown-area {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .block {
+            position: absolute;
+            background: linear-gradient(135deg, #ffbd69 0%, #ffebcd 100%);
+            box-shadow: 0 0 5px rgba(255, 189, 105, 0.8);
+            width: 8px;
+            height: 8px;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            opacity: 0;
+        }
+
+        .glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 189, 105, 0.2) 0%, transparent 70%);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: #ffbd69;
+            border-radius: 50%;
+            width: 4px;
+            height: 4px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* === STYLE CHO LÁ THƯ (Source 1) === */
+        .letter-container {
+            background: var(--paper-bg);
+            color: #2c3e50;
+            padding: 40px 30px;
+            border-radius: 2px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transform: rotate(-1deg);
+        }
+
+        .letter-container h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            color: var(--accent-red);
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(138, 35, 35, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .letter-content {
+            font-size: clamp(1rem, 3.5vw, 1.1rem);
+            line-height: 1.6;
+            text-align: left;
+            font-style: italic;
+            white-space: pre-wrap;
+        }
+
+        .letter-footer {
+            margin-top: 20px;
+            text-align: right;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.1rem, 4vw, 1.3rem);
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        /* === STYLE PHÁO HOA (Source 1) === */
+        #fireworksCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #happy-new-year {
+            position: absolute;
+            top: 40%;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 3s ease;
+            z-index: 200;
+            padding: 0 10px;
+        }
+
+        #happy-new-year h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 1), 0 0 60px #ffbd69;
+        }
+
+        #happy-new-year p {
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            margin-top: 10px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 600px) {
+            .countdown-area {
+                width: 250px;
+                height: 250px;
+            }
+            .glow {
+                width: 280px;
+                height: 280px;
+            }
+            .letter-container {
+                padding: 30px 20px;
+            }
+            .letter-container h1 {
+                font-size: 2rem;
+            }
+            .letter-content {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="firework-sound" src="firework-pop.mp3" preload="auto"></audio>
+    <audio id="bg-music" src="snaptik.vn_MKmpp.mp4 2.mp3" loop></audio>
+
+    <div id="star-bg"></div>
+    <canvas id="meteor-canvas"></canvas>
+
+    <div id="start-overlay">
+        <button class="btn-general" onclick="startJourney()">Mở quà năm mới 2026</button>
+    </div>
+
+    <!-- Countdown screen (từ source 2) -->
+    <div id="countdown-screen" style="display: none;">
+        <div class="glow"></div>
+        <div class="countdown-area" id="countdown-area"></div>
+    </div>
+
+    <div id="page-letter" class="page">
+        <div class="letter-container" id="main-letter">
+            <h1>Gửi Ngọc Linh,</h1>
+            <div id="typewriter-text" class="letter-content"></div>
+            <div class="letter-footer" id="letter-footer">
+                Thân mến,<br>Người bạn luôn ủng hộ cậu
+            </div>
+            <p id="wait-msg" style="text-align: center; color: #888; font-size: 0.8rem; margin-top: 15px; display: none;">
+                (Đợi một chút nhé...)
+            </p>
+        </div>
+    </div>
+
+    <div id="page-fireworks" class="page">
+        <canvas id="fireworksCanvas"></canvas>
+        <div id="happy-new-year">
+            <h1>Happy New Year 2026</h1>
+            <p>Rực rỡ - Bình An - Hạnh Phúc</p>
+        </div>
+    </div>
+
+    <script>
+        // --- CẤU HÌNH & KHỞI TẠO ---
+        const bgMusic = document.getElementById('bg-music');
+        const fireworkSound = document.getElementById('firework-sound');
+        if (fireworkSound) fireworkSound.volume = 0.15;
+        
+        // Start music on interaction
+        let musicStarted = false;
+        function startMusicOnce() {
+            if (musicStarted) return;
+            bgMusic.volume = 0.5;
+            bgMusic.play().catch(() => {});
+            musicStarted = true;
+            document.removeEventListener('click', startMusicOnce);
+            document.removeEventListener('touchstart', startMusicOnce);
+        }
+        document.addEventListener('click', startMusicOnce);
+        document.addEventListener('touchstart', startMusicOnce);
+        
+        // --- LOGIC SAO & SAO BĂNG (TỪ SOURCE 1) ---
+        function createStars() {
+            const bg = document.getElementById('star-bg');
+            for (let i = 0; i < 100; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                const size = Math.random() * 2 + 1;
+                s.style.width = size + 'px';
+                s.style.height = size + 'px';
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = Math.random() * 100 + '%';
+                s.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                s.style.setProperty('--opacity', Math.random());
+                bg.appendChild(s);
+            }
+        }
+        createStars();
+
+        class MeteorEngine {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.meteors = [];
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.animate();
+            }
+            resize() {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width;
+                this.canvas.height = this.height;
+            }
+            shoot() {
+                if (Math.random() > 0.02) return;
+                this.meteors.push(new Meteor(this.width, this.height));
+            }
+            animate() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                this.shoot();
+                for (let i = 0; i < this.meteors.length; i++) {
+                    this.meteors[i].update();
+                    this.meteors[i].draw(this.ctx);
+                    if (this.meteors[i].isDead()) {
+                        this.meteors.splice(i, 1);
+                        i--;
+                    }
+                }
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+        class Meteor {
+            constructor(w, h) {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h * 0.5;
+                this.len = Math.random() * 200 + 100;
+                this.speed = Math.random() * 10 + 20;
+                this.size = Math.random() * 2 + 0.5;
+                this.angle = Math.PI / 4 + (Math.random() * 0.2 - 0.1);
+                this.vx = Math.cos(this.angle) * this.speed;
+                this.vy = Math.sin(this.angle) * this.speed;
+                this.opacity = 1;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.opacity -= 0.015; }
+            draw(ctx) {
+                const tailX = this.x - Math.cos(this.angle) * this.len;
+                const tailY = this.y - Math.sin(this.angle) * this.len;
+                const gradient = ctx.createLinearGradient(this.x, this.y, tailX, tailY);
+                gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+                gradient.addColorStop(1, `rgba(255, 255, 255, 0)`);
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.lineWidth = this.size;
+                ctx.strokeStyle = gradient;
+                ctx.stroke();
+            }
+            isDead() { return this.opacity <= 0; }
+        }
+        new MeteorEngine('meteor-canvas');
+
+        // --- FLOW CHÍNH ---
+        function startJourney() {
+            document.getElementById('start-overlay').style.opacity = 0;
+            setTimeout(() => { document.getElementById('start-overlay').style.display = 'none'; }, 500);
+            
+            // Bắt đầu countdown
+            document.getElementById('countdown-screen').style.display = 'flex';
+            startCountdown();
+        }
+
+        // --- LOGIC ĐẾM NGƯỢC VÀ BLOCK (TỪ SOURCE 2) ---
+        const countdownScreen = document.getElementById('countdown-screen');
+        const countdownArea = document.getElementById('countdown-area');
+        const letterPage = document.getElementById('page-letter');
+        const typewriterElement = document.getElementById('typewriter-text');
+        const letterFooter = document.getElementById('letter-footer');
+        const fireworksPage = document.getElementById('page-fireworks');
+
+        let currentBlocks = [];
+
+        // Number patterns for 3, 2, 1 (from source 2)
+        const numberPatterns = {
+            3: [
+                [0,0,1,1,1,1,0,0],
+                [0,1,1,1,1,1,1,0],
+                [1,1,0,0,0,0,1,1],
+                [0,0,0,0,0,0,1,1],
+                [0,0,0,0,0,1,1,0],
+                [0,0,0,0,0,0,1,1],
+                [1,1,0,0,0,0,1,1],
+                [0,1,1,1,1,1,1,0],
+                [0,0,1,1,1,1,0,0]
+            ],
+            2: [
+                [0,0,1,1,1,1,0,0],
+                [0,1,1,1,1,1,1,0],
+                [1,1,0,0,0,0,1,1],
+                [0,0,0,0,0,0,1,1],
+                [0,0,0,0,0,1,1,0],
+                [0,0,0,0,1,1,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,1,1,0,0,0,0],
+                [1,1,1,1,1,1,1,1],
+                [1,1,1,1,1,1,1,1]
+            ],
+            1: [
+                [0,0,0,1,1,0,0,0],
+                [0,0,1,1,1,0,0,0],
+                [0,1,1,1,1,0,0,0],
+                [1,1,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [1,1,1,1,1,1,1,1],
+                [1,1,1,1,1,1,1,1]
+            ]
+        };
+
+        function createNumber(number, isInitial = false) {
+            // Clear existing blocks
+            currentBlocks.forEach(block => {
+                if (block.parentNode === countdownArea) {
+                    countdownArea.removeChild(block);
+                }
+            });
+            currentBlocks = [];
+
+            const pattern = numberPatterns[number];
+            const blockSize = 8;
+            const gap = 2;
+            const rows = pattern.length;
+            const cols = pattern[0].length;
+            
+            const totalWidth = cols * (blockSize + gap) - gap;
+            const totalHeight = rows * (blockSize + gap) - gap;
+            
+            const startX = (countdownArea.offsetWidth - totalWidth) / 2;
+            const startY = (countdownArea.offsetHeight - totalHeight) / 2;
+
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    if (pattern[row][col] === 1) {
+                        const block = document.createElement('div');
+                        block.className = 'block';
+                        
+                        const finalX = startX + col * (blockSize + gap);
+                        const finalY = startY + row * (blockSize + gap);
+                        
+                        if (isInitial) {
+                            block.style.left = finalX + 'px';
+                            block.style.top = finalY + 'px';
+                            block.style.opacity = '1';
+                        } else {
+                            const startPosX = Math.random() * countdownArea.offsetWidth;
+                            const startPosY = Math.random() * countdownArea.offsetHeight;
+                            
+                            block.style.left = startPosX + 'px';
+                            block.style.top = startPosY + 'px';
+                            block.style.opacity = '0';
+                            
+                            const startTime = Date.now();
+                            const duration = 200 + Math.random() * 100;
+                            
+                            function animateBlock() {
+                                const elapsed = Date.now() - startTime;
+                                const progress = Math.min(elapsed / duration, 1);
+                                const ease = 1 - Math.pow(1 - progress, 3);
+                                
+                                const currentX = startPosX + (finalX - startPosX) * ease;
+                                const currentY = startPosY + (finalY - startPosY) * ease;
+                                
+                                block.style.left = currentX + 'px';
+                                block.style.top = currentY + 'px';
+                                block.style.opacity = progress;
+                                
+                                if (progress < 1) {
+                                    requestAnimationFrame(animateBlock);
+                                }
+                            }
+                            
+                            setTimeout(() => {
+                                requestAnimationFrame(animateBlock);
+                            }, Math.random() * 30);
+                        }
+                        
+                        countdownArea.appendChild(block);
+                        currentBlocks.push(block);
+                    }
+                }
+            }
+        }
+
+        function explodeBlocks() {
+            // Create particles
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = (countdownArea.offsetWidth / 2) + 'px';
+                p.style.top = (countdownArea.offsetHeight / 2) + 'px';
+                document.body.appendChild(p);
+
+                const angle = Math.random() * 2 * Math.PI;
+                const dist = 50 + Math.random() * 80;
+                const tx = parseFloat(p.style.left) + Math.cos(angle) * dist;
+                const ty = parseFloat(p.style.top) + Math.sin(angle) * dist;
+                const start = Date.now();
+                const dur = 200 + Math.random() * 150;
+                
+                function animP() {
+                    const elapsed = Date.now() - start;
+                    const prog = Math.min(elapsed / dur, 1);
+                    const x = parseFloat(p.style.left) + (tx - parseFloat(p.style.left)) * prog;
+                    const y = parseFloat(p.style.top) + (ty - parseFloat(p.style.top)) * prog;
+                    p.style.left = x + 'px';
+                    p.style.top = y + 'px';
+                    p.style.opacity = 1 - prog;
+                    if (prog < 1) requestAnimationFrame(animP);
+                    else p.remove();
+                }
+                requestAnimationFrame(animP);
+            }
+
+            // Explode blocks
+            currentBlocks.forEach((block, index) => {
+                const startX = parseFloat(block.style.left);
+                const startY = parseFloat(block.style.top);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 30 + Math.random() * 50;
+                const targetX = startX + Math.cos(angle) * distance;
+                const targetY = startY + Math.sin(angle) * distance;
+                
+                const startTime = Date.now();
+                const duration = 100 + Math.random() * 80;
+                
+                function animateExplosion() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const ease = Math.pow(progress, 0.7);
+                    
+                    const currentX = startX + (targetX - startX) * ease;
+                    const currentY = startY + (targetY - startY) * ease;
+                    const rotation = progress * 360;
+                    const opacity = 1 - progress;
+                    
+                    block.style.left = currentX + 'px';
+                    block.style.top = currentY + 'px';
+                    block.style.transform = `rotate(${rotation}deg)`;
+                    block.style.opacity = opacity;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateExplosion);
+                    } else {
+                        if (block.parentNode === countdownArea) {
+                            block.parentNode.removeChild(block);
+                        }
+                    }
+                }
+                
+                setTimeout(() => {
+                    requestAnimationFrame(animateExplosion);
+                }, index * 2);
+            });
+        }
+
+        function showLetter() {
+            // Hide countdown screen
+            countdownScreen.style.opacity = '0';
+            setTimeout(() => {
+                countdownScreen.style.display = 'none';
+                
+                // Show letter page
+                letterPage.classList.add('active', 'page-enter');
+                
+                // Nội dung thư
+                const letterContent = "Chúc bạn năm mới thật nhiều sức khỏe, luôn xinh xắn và cười nhiều như thế này nha.\n\nBiết là năm nay thi chuyển cấp vất vả, bạn lại đang lo lắng chuyện bài vở, nhưng đừng áp lực quá nhé. Mỗi ngày chỉ cần cố gắng một chút thôi, mình tin là bạn sẽ làm được mà. Lúc nào thấy học khó quá hay nản chí thì cứ nhắn tin cho mình, mình sẵn sàng làm 'gia sư' hoặc ngồi nghe bạn than thở cả ngày cũng được.\n\nChúc bạn năm mới học hành thuận lợi, đi thi gặp đúng 'tủ' và đỗ vào ngôi trường mình mong muốn nhé. Mình luôn ủng hộ và đồng hành cùng bạn. Cố lên nha!";
+                
+                setTimeout(() => {
+                    typeWriter(letterContent, "typewriter-text", 40);
+                }, 500);
+            }, 800);
+        }
+
+        function typeWriter(text, elementId, speed) {
+            let i = 0;
+            const element = document.getElementById(elementId);
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    let char = text.charAt(i);
+                    element.innerHTML += (char === '\n') ? '<br>' : char;
+                    i++;
+                    const container = document.querySelector('.letter-container');
+                    container.scrollTop = container.scrollHeight;
+                    setTimeout(type, speed);
+                } else {
+                    document.getElementById('letter-footer').style.opacity = 1;
+                    const waitMsg = document.getElementById('wait-msg');
+                    waitMsg.style.display = 'block';
+                    
+                    // Đợi 5 giây rồi chuyển pháo hoa
+                    setTimeout(() => {
+                        goToFireworks();
+                    }, 5000);
+                }
+            }
+            type();
+        }
+
+        function goToFireworks() {
+            letterPage.classList.add('page-exit');
+            setTimeout(() => {
+                letterPage.classList.remove('active', 'page-enter', 'page-exit');
+                fireworksPage.classList.add('active', 'page-enter');
+                setTimeout(() => fireworksPage.classList.remove('page-enter'), 1000);
+                startFireworks();
+            }, 800);
+        }
+
+        function startCountdown() {
+            let countdownValue = 3;
+            createNumber(countdownValue, true);
+            
+            const countdownInterval = setInterval(() => {
+                if (countdownValue === 3) {
+                    explodeBlocks();
+                    setTimeout(() => {
+                        countdownValue--;
+                        createNumber(countdownValue);
+                    }, 400);
+                } else if (countdownValue === 2) {
+                    setTimeout(() => {
+                        explodeBlocks();
+                    }, 800);
+                    
+                    setTimeout(() => {
+                        countdownValue--;
+                        createNumber(countdownValue);
+                    }, 1200);
+                } else if (countdownValue === 1) {
+                    clearInterval(countdownInterval);
+                    setTimeout(() => {
+                        explodeBlocks();
+                        setTimeout(() => {
+                            showLetter();
+                        }, 400);
+                    }, 600);
+                }
+            }, 1200);
+        }
+
+        // --- LOGIC PHÁO HOA (TỪ SOURCE 1) ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let rockets = [];
+        let fireworksActive = false;
+
+        function resizeFW() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeFW);
+        resizeFW();
+
+        const palettes = {
+            gold: { base: [255, 215, 0], secondary: [255, 250, 200] },
+            fire: { base: [255, 69, 0], secondary: [255, 165, 0] },
+            cool: { base: [0, 191, 255], secondary: [255, 255, 255] },
+            spring: { base: [255, 105, 180], secondary: [144, 238, 144] }
+        };
+
+        class Rocket {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = height;
+                this.destY = Math.random() * (height * 0.4) + height * 0.1;
+                this.speed = Math.random() * 5 + 10;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = -this.speed;
+                this.trail = [];
+                this.dead = false;
+                this.gravity = 0.2;
+            }
+            update() {
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.trail.push({ x: this.x, y: this.y, alpha: 1 });
+                if (this.trail.length > 5) this.trail.shift();
+                this.trail.forEach(t => t.alpha -= 0.05);
+                if (this.vy >= -1 || this.y <= this.destY) {
+                    this.dead = true;
+                    createExplosion(this.x, this.y);
+                }
+            }
+            draw() {
+                this.trail.forEach(t => {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${t.alpha})`;
+                    ctx.fillRect(t.x - 1, t.y - 1, 2, 2);
+                });
+            }
+        }
+
+        class Particle {
+            constructor(x, y, vx, vy, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.birth = Date.now();
+                this.life = 1500;
+            }
+            update() {
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.vy += 0.1;
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+            draw() {
+                const age = Date.now() - this.birth;
+                if (age >= this.life) return;
+                let alpha = 1;
+                if (age > this.life * 0.7) alpha = 1 - (age - this.life * 0.7) / (this.life * 0.3);
+                ctx.fillStyle = `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, ${alpha})`;
+                ctx.fillRect(this.x - 1.5, this.y - 1.5, 3, 3);
+            }
+            isDead() { return Date.now() - this.birth >= this.life; }
+        }
+
+        function createExplosion(x, y) {
+            if (fireworkSound) {
+                const clone = fireworkSound.cloneNode();
+                clone.volume = 0.1 + Math.random() * 0.1;
+                clone.play().catch(() => {});
+                setTimeout(() => clone.remove(), 1000);
+            }
+
+            const palette = Object.values(palettes)[Math.floor(Math.random() * 4)];
+            const count = 60 + Math.floor(Math.random() * 60);
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * 2 * Math.PI;
+                const speed = 2 + Math.random() * 4;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                const color = Math.random() > 0.3 ? palette.base : palette.secondary;
+                particles.push(new Particle(x, y, vx, vy, color));
+            }
+        }
+
+        function animateFireworks() {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            if (fireworksActive && Math.random() < 0.03) {
+                rockets.push(new Rocket());
+            }
+
+            rockets = rockets.filter(r => !r.dead);
+            rockets.forEach(r => { r.update(); r.draw(); });
+
+            particles = particles.filter(p => !p.isDead());
+            particles.forEach(p => { p.update(); p.draw(); });
+
+            requestAnimationFrame(animateFireworks);
+        }
+        animateFireworks();
+
+        function startFireworks() {
+            fireworksActive = true;
+            const hny = document.getElementById('happy-new-year');
+            hny.style.opacity = '1';
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => rockets.push(new Rocket()), i * 200);
+            }
+        }
+
+    </script>
+</body>
+
+</html>
